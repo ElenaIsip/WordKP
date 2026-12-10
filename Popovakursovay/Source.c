@@ -9,7 +9,7 @@
 #define MAX_BUFFER_SIZE 100
 #define MAX_ARCHIVE_SIZE 1000
 
-// Структура события (согласно вашему варианту)
+
 typedef struct {
     int h;
     int m;
@@ -28,10 +28,6 @@ int archive_count = 0;
 int stat_received = 0;
 int stat_duplicates = 0;
 int stat_archived = 0;
-
-// ==========================================
-// ФУНКЦИИ ОБРАБОТКИ
-// ==========================================
 
 // Чтение из файла
 int read_event(FILE* file, Event* e) {
@@ -108,7 +104,7 @@ void write_archive(Event* buffer, int count) {
     }
 }
 
-// === НОВАЯ ФУНКЦИЯ: Сохранение архива в файл ===
+// == Сохранение архива в файл ===
 void save_archive_to_file() {
     FILE* f = fopen("archive.txt", "w");
     if (!f) {
@@ -125,7 +121,6 @@ void save_archive_to_file() {
     fclose(f);
     printf("Архив успешно сохранен в файл archive.txt!\n");
 }
-// ===============================================
 
 // Обработка периода (агрегатор)
 void process_archive(Event* buffer, int* count, int target) {
@@ -154,9 +149,6 @@ void process_archive(Event* buffer, int* count, int target) {
     printf("Данные обработаны и перенесены в архив.\n");
 }
 
-// ==========================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ МЕНЮ
-// ==========================================
 
 void print_menu() {
     printf("\n================ СЕРВИС АНАЛИТИКИ ================\n");
@@ -199,10 +191,6 @@ void show_archive() {
             archive[i].node, archive[i].requests, archive[i].response);
     }
 }
-
-// ==========================================
-// ГЛАВНАЯ ФУНКЦИЯ
-// ==========================================
 
 int main() {
     setlocale(LC_ALL, "Russian");
