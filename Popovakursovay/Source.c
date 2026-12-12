@@ -9,7 +9,7 @@
 #define MAX_BUFFER_SIZE 100
 #define MAX_ARCHIVE_SIZE 1000
 
-// Структура события (согласно вашему варианту)
+
 typedef struct {
     int h;
     int m;
@@ -18,7 +18,7 @@ typedef struct {
     int response;
 } Event;
 
-// Глобальные переменные
+// Р“Р»РѕР±Р°Р»СЊРЅС‹Рµ РїРµСЂРµРјРµРЅРЅС‹Рµ
 Event current_buffer[MAX_BUFFER_SIZE];
 int current_count = 0;
 
@@ -29,11 +29,7 @@ int stat_received = 0;
 int stat_duplicates = 0;
 int stat_archived = 0;
 
-// ==========================================
-// ФУНКЦИИ ОБРАБОТКИ
-// ==========================================
-
-// Чтение из файла
+// Р§С‚РµРЅРёРµ РёР· С„Р°Р№Р»Р°
 int read_event(FILE* file, Event* e) {
     char line[256];
     if (fgets(line, sizeof(line), file) == NULL) return 0;
@@ -43,12 +39,12 @@ int read_event(FILE* file, Event* e) {
     return 0;
 }
 
-// Проверка на дубликат
+// РџСЂРѕРІРµСЂРєР° РЅР° РґСѓР±Р»РёРєР°С‚
 int is_duplicate(Event a, Event b) {
     return (strcmp(a.node, b.node) == 0 && a.requests == b.requests && a.response == b.response);
 }
 
-// Удаление дубликатов
+// РЈРґР°Р»РµРЅРёРµ РґСѓР±Р»РёРєР°С‚РѕРІ
 int remove_duplicates(Event* buffer, int count) {
     if (count == 0) return 0;
     int new_count = 1;
@@ -71,7 +67,7 @@ int remove_duplicates(Event* buffer, int count) {
     return new_count;
 }
 
-// Поиск ближайшего значения
+// РџРѕРёСЃРє Р±Р»РёР¶Р°Р№С€РµРіРѕ Р·РЅР°С‡РµРЅРёСЏ
 int find_closest(Event* buffer, int count, int target) {
     if (count == 0) return -1;
     int best_index = 0;
@@ -86,7 +82,7 @@ int find_closest(Event* buffer, int count, int target) {
     return best_index;
 }
 
-// Сортировка по времени (пузырек)
+// РЎРѕСЂС‚РёСЂРѕРІРєР° РїРѕ РІСЂРµРјРµРЅРё (РїСѓР·С‹СЂРµРє)
 void sort_by_time(Event* buffer, int count) {
     for (int i = 0; i < count - 1; i++) {
         for (int j = 0; j < count - i - 1; j++) {
@@ -99,7 +95,7 @@ void sort_by_time(Event* buffer, int count) {
     }
 }
 
-// Запись в массив архива
+// Р—Р°РїРёСЃСЊ РІ РјР°СЃСЃРёРІ Р°СЂС…РёРІР°
 void write_archive(Event* buffer, int count) {
     for (int i = 0; i < count; i++) {
         if (archive_count < MAX_ARCHIVE_SIZE) {
@@ -108,11 +104,11 @@ void write_archive(Event* buffer, int count) {
     }
 }
 
-// === НОВАЯ ФУНКЦИЯ: Сохранение архива в файл ===
+// == РЎРѕС…СЂР°РЅРµРЅРёРµ Р°СЂС…РёРІР° РІ С„Р°Р№Р» ===
 void save_archive_to_file() {
     FILE* f = fopen("archive.txt", "w");
     if (!f) {
-        printf("Ошибка: не удалось открыть archive.txt для записи.\n");
+        printf("РћС€РёР±РєР°: РЅРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РєСЂС‹С‚СЊ archive.txt РґР»СЏ Р·Р°РїРёСЃРё.\n");
         return;
     }
     for (int i = 0; i < archive_count; i++) {
@@ -123,23 +119,22 @@ void save_archive_to_file() {
             archive[i].response);
     }
     fclose(f);
-    printf("Архив успешно сохранен в файл archive.txt!\n");
+    printf("РђСЂС…РёРІ СѓСЃРїРµС€РЅРѕ СЃРѕС…СЂР°РЅРµРЅ РІ С„Р°Р№Р» archive.txt!\n");
 }
-// ===============================================
 
-// Обработка периода (агрегатор)
+// РћР±СЂР°Р±РѕС‚РєР° РїРµСЂРёРѕРґР° (Р°РіСЂРµРіР°С‚РѕСЂ)
 void process_archive(Event* buffer, int* count, int target) {
     if (*count == 0) {
-        printf("Буфер пуст. Обрабатывать нечего.\n");
+        printf("Р‘СѓС„РµСЂ РїСѓСЃС‚. РћР±СЂР°Р±Р°С‚С‹РІР°С‚СЊ РЅРµС‡РµРіРѕ.\n");
         return;
     }
 
-    printf("\n--- Обработка накопленных данных ---\n");
+    printf("\n--- РћР±СЂР°Р±РѕС‚РєР° РЅР°РєРѕРїР»РµРЅРЅС‹С… РґР°РЅРЅС‹С… ---\n");
     *count = remove_duplicates(buffer, *count);
 
     int closest_idx = find_closest(buffer, *count, target);
     if (closest_idx != -1) {
-        printf("Ближайший к %d: [%02d:%02d] Node: %s, Req: %d, Resp: %d\n",
+        printf("Р‘Р»РёР¶Р°Р№С€РёР№ Рє %d: [%02d:%02d] Node: %s, Req: %d, Resp: %d\n",
             target, buffer[closest_idx].h, buffer[closest_idx].m,
             buffer[closest_idx].node, buffer[closest_idx].requests, buffer[closest_idx].response);
     }
@@ -149,34 +144,31 @@ void process_archive(Event* buffer, int* count, int target) {
 
     stat_archived += *count;
 
-    // Очистка буфера
+    // РћС‡РёСЃС‚РєР° Р±СѓС„РµСЂР°
     *count = 0;
-    printf("Данные обработаны и перенесены в архив.\n");
+    printf("Р”Р°РЅРЅС‹Рµ РѕР±СЂР°Р±РѕС‚Р°РЅС‹ Рё РїРµСЂРµРЅРµСЃРµРЅС‹ РІ Р°СЂС…РёРІ.\n");
 }
 
-// ==========================================
-// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ДЛЯ МЕНЮ
-// ==========================================
 
 void print_menu() {
-    printf("\n================ СЕРВИС АНАЛИТИКИ ================\n");
-    printf("1. Загрузить и обработать поток сообщений из файла (input.txt)\n");
-    printf("2. Ввести одно сообщение вручную\n");
-    printf("3. Показать текущий оперативный буфер (%d/%d)\n", current_count, MAX_BUFFER_SIZE);
-    printf("4. Показать накопленный очищенный архив (%d записей)\n", archive_count);
-    printf("5. Поиск: найти запись с ближайшим значением requests\n");
-    printf("6. Принудительно сбросить текущий буфер в архив и вывести статистику\n");
-    printf("7. Выход\n");
-    printf("Выберите пункт меню: ");
+    printf("\n================ РЎР•Р Р’РРЎ РђРќРђР›РРўРРљР ================\n");
+    printf("1. Р—Р°РіСЂСѓР·РёС‚СЊ Рё РѕР±СЂР°Р±РѕС‚Р°С‚СЊ РїРѕС‚РѕРє СЃРѕРѕР±С‰РµРЅРёР№ РёР· С„Р°Р№Р»Р° (input.txt)\n");
+    printf("2. Р’РІРµСЃС‚Рё РѕРґРЅРѕ СЃРѕРѕР±С‰РµРЅРёРµ РІСЂСѓС‡РЅСѓСЋ\n");
+    printf("3. РџРѕРєР°Р·Р°С‚СЊ С‚РµРєСѓС‰РёР№ РѕРїРµСЂР°С‚РёРІРЅС‹Р№ Р±СѓС„РµСЂ (%d/%d)\n", current_count, MAX_BUFFER_SIZE);
+    printf("4. РџРѕРєР°Р·Р°С‚СЊ РЅР°РєРѕРїР»РµРЅРЅС‹Р№ РѕС‡РёС‰РµРЅРЅС‹Р№ Р°СЂС…РёРІ (%d Р·Р°РїРёСЃРµР№)\n", archive_count);
+    printf("5. РџРѕРёСЃРє: РЅР°Р№С‚Рё Р·Р°РїРёСЃСЊ СЃ Р±Р»РёР¶Р°Р№С€РёРј Р·РЅР°С‡РµРЅРёРµРј requests\n");
+    printf("6. РџСЂРёРЅСѓРґРёС‚РµР»СЊРЅРѕ СЃР±СЂРѕСЃРёС‚СЊ С‚РµРєСѓС‰РёР№ Р±СѓС„РµСЂ РІ Р°СЂС…РёРІ Рё РІС‹РІРµСЃС‚Рё СЃС‚Р°С‚РёСЃС‚РёРєСѓ\n");
+    printf("7. Р’С‹С…РѕРґ\n");
+    printf("Р’С‹Р±РµСЂРёС‚Рµ РїСѓРЅРєС‚ РјРµРЅСЋ: ");
 }
 
 void show_buffer() {
-    printf("\n=== Текущий оперативный буфер (всего: %d) ===\n", current_count);
+    printf("\n=== РўРµРєСѓС‰РёР№ РѕРїРµСЂР°С‚РёРІРЅС‹Р№ Р±СѓС„РµСЂ (РІСЃРµРіРѕ: %d) ===\n", current_count);
     if (current_count == 0) {
-        printf("Буфер пуст.\n");
+        printf("Р‘СѓС„РµСЂ РїСѓСЃС‚.\n");
         return;
     }
-    printf("Время  | Узел (node) | Requests | Response\n");
+    printf("Р’СЂРµРјСЏ  | РЈР·РµР» (node) | Requests | Response\n");
     printf("-------+-------------+----------+---------\n");
     for (int i = 0; i < current_count; i++) {
         printf("%02d:%02d  | %-11s | %-8d | %d\n",
@@ -186,12 +178,12 @@ void show_buffer() {
 }
 
 void show_archive() {
-    printf("\n=== Накопленный очищенный архив (всего: %d) ===\n", archive_count);
+    printf("\n=== РќР°РєРѕРїР»РµРЅРЅС‹Р№ РѕС‡РёС‰РµРЅРЅС‹Р№ Р°СЂС…РёРІ (РІСЃРµРіРѕ: %d) ===\n", archive_count);
     if (archive_count == 0) {
-        printf("Архив пуст.\n");
+        printf("РђСЂС…РёРІ РїСѓСЃС‚.\n");
         return;
     }
-    printf("Время  | Узел (node) | Requests | Response\n");
+    printf("Р’СЂРµРјСЏ  | РЈР·РµР» (node) | Requests | Response\n");
     printf("-------+-------------+----------+---------\n");
     for (int i = 0; i < archive_count; i++) {
         printf("%02d:%02d  | %-11s | %-8d | %d\n",
@@ -200,21 +192,17 @@ void show_archive() {
     }
 }
 
-// ==========================================
-// ГЛАВНАЯ ФУНКЦИЯ
-// ==========================================
-
 int main() {
     setlocale(LC_ALL, "Russian");
     int choice;
-    int target_search = 100; // Значение для поиска по умолчанию
+    int target_search = 100; // Р—РЅР°С‡РµРЅРёРµ РґР»СЏ РїРѕРёСЃРєР° РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
 
-    // Проверка наличия input.txt
+    // РџСЂРѕРІРµСЂРєР° РЅР°Р»РёС‡РёСЏ input.txt
     FILE* check_file = fopen("input.txt", "r");
     if (!check_file) {
         check_file = fopen("input.txt", "w");
         fclose(check_file);
-        printf("Внимание: Файл input.txt не найден и был создан пустым.\n");
+        printf("Р’РЅРёРјР°РЅРёРµ: Р¤Р°Р№Р» input.txt РЅРµ РЅР°Р№РґРµРЅ Рё Р±С‹Р» СЃРѕР·РґР°РЅ РїСѓСЃС‚С‹Рј.\n");
     }
     else {
         fclose(check_file);
@@ -223,22 +211,22 @@ int main() {
     while (1) {
         print_menu();
         if (scanf("%d", &choice) != 1) {
-            while (getchar() != '\n'); // Очистка буфера ввода
-            printf("Ошибка ввода. Введите число.\n");
+            while (getchar() != '\n'); // РћС‡РёСЃС‚РєР° Р±СѓС„РµСЂР° РІРІРѕРґР°
+            printf("РћС€РёР±РєР° РІРІРѕРґР°. Р’РІРµРґРёС‚Рµ С‡РёСЃР»Рѕ.\n");
             continue;
         }
 
         if (choice == 1) {
-            // 1. Загрузка из файла
+            // 1. Р—Р°РіСЂСѓР·РєР° РёР· С„Р°Р№Р»Р°
             FILE* input_file = fopen("input.txt", "r");
             if (!input_file) {
-                printf("Ошибка: не удалось открыть input.txt\n");
+                printf("РћС€РёР±РєР°: РЅРµ СѓРґР°Р»РѕСЃСЊ РѕС‚РєСЂС‹С‚СЊ input.txt\n");
                 continue;
             }
 
             Event temp;
             int added = 0;
-            printf("Обработка файла...\n");
+            printf("РћР±СЂР°Р±РѕС‚РєР° С„Р°Р№Р»Р°...\n");
 
             while (read_event(input_file, &temp)) {
                 stat_received++;
@@ -246,7 +234,7 @@ int main() {
                     current_buffer[current_count++] = temp;
                     added++;
 
-                    // Проверка регламента 60 минут
+                    // РџСЂРѕРІРµСЂРєР° СЂРµРіР»Р°РјРµРЅС‚Р° 60 РјРёРЅСѓС‚
                     if (current_count > 1) {
                         int first_time = current_buffer[0].h * 60 + current_buffer[0].m;
                         int current_time = temp.h * 60 + temp.m;
@@ -256,76 +244,76 @@ int main() {
                     }
                 }
                 else {
-                    printf("Буфер переполнен! Часть данных не поместилась.\n");
+                    printf("Р‘СѓС„РµСЂ РїРµСЂРµРїРѕР»РЅРµРЅ! Р§Р°СЃС‚СЊ РґР°РЅРЅС‹С… РЅРµ РїРѕРјРµСЃС‚РёР»Р°СЃСЊ.\n");
                     break;
                 }
             }
             fclose(input_file);
 
-            // Обработка остатков
+            // РћР±СЂР°Р±РѕС‚РєР° РѕСЃС‚Р°С‚РєРѕРІ
             if (current_count > 0) {
                 process_archive(current_buffer, &current_count, target_search);
             }
-            printf("Файл обработан. Добавлено строк: %d\n", added);
+            printf("Р¤Р°Р№Р» РѕР±СЂР°Р±РѕС‚Р°РЅ. Р”РѕР±Р°РІР»РµРЅРѕ СЃС‚СЂРѕРє: %d\n", added);
 
-            // Сохраняем результат файла в архив
+            // РЎРѕС…СЂР°РЅСЏРµРј СЂРµР·СѓР»СЊС‚Р°С‚ С„Р°Р№Р»Р° РІ Р°СЂС…РёРІ
             save_archive_to_file();
 
         }
         else if (choice == 2) {
-            // 2. Ввод вручную
+            // 2. Р’РІРѕРґ РІСЂСѓС‡РЅСѓСЋ
             if (current_count >= MAX_BUFFER_SIZE) {
-                printf("Буфер переполнен! Обработайте данные.\n");
+                printf("Р‘СѓС„РµСЂ РїРµСЂРµРїРѕР»РЅРµРЅ! РћР±СЂР°Р±РѕС‚Р°Р№С‚Рµ РґР°РЅРЅС‹Рµ.\n");
                 continue;
             }
             Event temp;
-            printf("Введите сообщение в формате <час:минута узел requests response>\n");
-            printf("(пример: 10:15 node1 100 5): ");
+            printf("Р’РІРµРґРёС‚Рµ СЃРѕРѕР±С‰РµРЅРёРµ РІ С„РѕСЂРјР°С‚Рµ <С‡Р°СЃ:РјРёРЅСѓС‚Р° СѓР·РµР» requests response>\n");
+            printf("(РїСЂРёРјРµСЂ: 10:15 node1 100 5): ");
 
             if (scanf("%d:%d %63s %d %d", &temp.h, &temp.m, temp.node, &temp.requests, &temp.response) == 5) {
                 stat_received++;
                 current_buffer[current_count++] = temp;
-                printf("Событие добавлено в оперативный буфер (%d/%d).\n", current_count, MAX_BUFFER_SIZE);
+                printf("РЎРѕР±С‹С‚РёРµ РґРѕР±Р°РІР»РµРЅРѕ РІ РѕРїРµСЂР°С‚РёРІРЅС‹Р№ Р±СѓС„РµСЂ (%d/%d).\n", current_count, MAX_BUFFER_SIZE);
 
-                // Проверка регламента
+                // РџСЂРѕРІРµСЂРєР° СЂРµРіР»Р°РјРµРЅС‚Р°
                 if (current_count > 1) {
                     int first_time = current_buffer[0].h * 60 + current_buffer[0].m;
                     int current_time = temp.h * 60 + temp.m;
                     if (current_time - first_time >= 60) {
-                        printf("Превышен регламент 60 минут!\n");
+                        printf("РџСЂРµРІС‹С€РµРЅ СЂРµРіР»Р°РјРµРЅС‚ 60 РјРёРЅСѓС‚!\n");
                         process_archive(current_buffer, &current_count, target_search);
-                        save_archive_to_file(); // Сохраняем при автосбросе
+                        save_archive_to_file(); // РЎРѕС…СЂР°РЅСЏРµРј РїСЂРё Р°РІС‚РѕСЃР±СЂРѕСЃРµ
                     }
                 }
             }
             else {
-                printf("Ошибка формата ввода. Попробуйте снова.\n");
+                printf("РћС€РёР±РєР° С„РѕСЂРјР°С‚Р° РІРІРѕРґР°. РџРѕРїСЂРѕР±СѓР№С‚Рµ СЃРЅРѕРІР°.\n");
                 while (getchar() != '\n');
             }
 
         }
         else if (choice == 3) {
-            // 3. Показать буфер
+            // 3. РџРѕРєР°Р·Р°С‚СЊ Р±СѓС„РµСЂ
             show_buffer();
 
         }
         else if (choice == 4) {
-            // 4. Показать архив
+            // 4. РџРѕРєР°Р·Р°С‚СЊ Р°СЂС…РёРІ
             show_archive();
 
         }
         else if (choice == 5) {
-            // 5. Поиск
+            // 5. РџРѕРёСЃРє
             if (archive_count == 0) {
-                printf("Архив пуст. Сначала обработайте данные.\n");
+                printf("РђСЂС…РёРІ РїСѓСЃС‚. РЎРЅР°С‡Р°Р»Р° РѕР±СЂР°Р±РѕС‚Р°Р№С‚Рµ РґР°РЅРЅС‹Рµ.\n");
                 continue;
             }
             int target;
-            printf("Введите значение requests для поиска: ");
+            printf("Р’РІРµРґРёС‚Рµ Р·РЅР°С‡РµРЅРёРµ requests РґР»СЏ РїРѕРёСЃРєР°: ");
             if (scanf("%d", &target) == 1) {
                 int idx = find_closest(archive, archive_count, target);
                 if (idx != -1) {
-                    printf("Найдено: Время %02d:%02d, Node: %s, Req: %d, Resp: %d (разница: %d)\n",
+                    printf("РќР°Р№РґРµРЅРѕ: Р’СЂРµРјСЏ %02d:%02d, Node: %s, Req: %d, Resp: %d (СЂР°Р·РЅРёС†Р°: %d)\n",
                         archive[idx].h, archive[idx].m, archive[idx].node,
                         archive[idx].requests, archive[idx].response, abs(archive[idx].requests - target));
                 }
@@ -336,26 +324,26 @@ int main() {
 
         }
         else if (choice == 6) {
-            // 6. Принудительный сброс
+            // 6. РџСЂРёРЅСѓРґРёС‚РµР»СЊРЅС‹Р№ СЃР±СЂРѕСЃ
             process_archive(current_buffer, &current_count, target_search);
 
-            printf("\n=== Итоговая статистика ===\n");
-            printf("Всего получено записей: %d\n", stat_received);
-            printf("Отброшено дубликатов: %d\n", stat_duplicates);
-            printf("Записано в архив: %d\n", stat_archived);
+            printf("\n=== РС‚РѕРіРѕРІР°СЏ СЃС‚Р°С‚РёСЃС‚РёРєР° ===\n");
+            printf("Р’СЃРµРіРѕ РїРѕР»СѓС‡РµРЅРѕ Р·Р°РїРёСЃРµР№: %d\n", stat_received);
+            printf("РћС‚Р±СЂРѕС€РµРЅРѕ РґСѓР±Р»РёРєР°С‚РѕРІ: %d\n", stat_duplicates);
+            printf("Р—Р°РїРёСЃР°РЅРѕ РІ Р°СЂС…РёРІ: %d\n", stat_archived);
 
-            save_archive_to_file(); // Сохраняем в файл archive.txt
+            save_archive_to_file(); // РЎРѕС…СЂР°РЅСЏРµРј РІ С„Р°Р№Р» archive.txt
 
         }
         else if (choice == 7) {
-            // 7. Выход
-            save_archive_to_file(); // Сохраняем в файл перед выходом
-            printf("Выход из программы.\n");
+            // 7. Р’С‹С…РѕРґ
+            save_archive_to_file(); // РЎРѕС…СЂР°РЅСЏРµРј РІ С„Р°Р№Р» РїРµСЂРµРґ РІС‹С…РѕРґРѕРј
+            printf("Р’С‹С…РѕРґ РёР· РїСЂРѕРіСЂР°РјРјС‹.\n");
             break;
 
         }
         else {
-            printf("Неверный пункт меню. Попробуйте снова.\n");
+            printf("РќРµРІРµСЂРЅС‹Р№ РїСѓРЅРєС‚ РјРµРЅСЋ. РџРѕРїСЂРѕР±СѓР№С‚Рµ СЃРЅРѕРІР°.\n");
         }
     }
 
